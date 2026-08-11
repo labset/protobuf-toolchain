@@ -5,7 +5,6 @@ import (
 
 	"buf.build/go/bufplugin/check"
 	"buf.build/go/bufplugin/check/checkutil"
-	"buf.build/go/bufplugin/descriptor"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
@@ -14,32 +13,27 @@ var modelEntityFieldRuleSpec = &check.RuleSpec{
 	Default: true,
 	Purpose: "Checks that messages with the labset.plugin.v1.message option embed labset.data.v1.Entity at field 1.",
 	Type:    check.RuleTypeLint,
-	Handler: checkutil.NewFileRuleHandler(checkModelEntityField, checkutil.WithoutImports()),
+	Handler: checkutil.NewMessageRuleHandler(checkModelEntityField, checkutil.WithoutImports()),
 }
 
 func checkModelEntityField(
 	_ context.Context,
 	responseWriter check.ResponseWriter,
 	_ check.Request,
-	fileDescriptor descriptor.FileDescriptor,
+	messageDescriptor protoreflect.MessageDescriptor,
 ) error {
-	forEachTopLevelMessage(
-		fileDescriptor.ProtoreflectFileDescriptor(),
-		func(messageDescriptor protoreflect.MessageDescriptor) {
-			if !isModel(messageDescriptor) {
-				return
-			}
-			if reason := modelEntityFieldViolation(messageDescriptor); reason != "" {
-				responseWriter.AddAnnotation(
-					check.WithDescriptor(messageDescriptor),
-					check.WithMessagef(
-						"Message %q carries the labset.plugin.v1.message option but %s.",
-						messageDescriptor.Name(), reason,
-					),
-				)
-			}
-		},
-	)
+	if !isModel(messageDescriptor) {
+		return nil
+	}
+	if reason := modelEntityFieldViolation(messageDescriptor); reason != "" {
+		responseWriter.AddAnnotation(
+			check.WithDescriptor(messageDescriptor),
+			check.WithMessagef(
+				"Message %q carries the labset.plugin.v1.message option but %s.",
+				messageDescriptor.Name(), reason,
+			),
+		)
+	}
 	return nil
 }
 

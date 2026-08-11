@@ -19,7 +19,6 @@ linters:
           allow:
             - $gostd
             - buf.build/go/bufplugin/check
-            - buf.build/go/bufplugin/descriptor
             - github.com/labset/protobuf-toolchain/
             - github.com/stretchr/testify/
             - google.golang.org/protobuf

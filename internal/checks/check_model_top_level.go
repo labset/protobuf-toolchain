@@ -5,7 +5,6 @@ import (
 
 	"buf.build/go/bufplugin/check"
 	"buf.build/go/bufplugin/check/checkutil"
-	"buf.build/go/bufplugin/descriptor"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
@@ -14,38 +13,24 @@ var modelTopLevelRuleSpec = &check.RuleSpec{
 	Default: true,
 	Purpose: "Checks that the labset.plugin.v1.message option is only applied to top-level messages.",
 	Type:    check.RuleTypeLint,
-	Handler: checkutil.NewFileRuleHandler(checkModelTopLevel, checkutil.WithoutImports()),
+	Handler: checkutil.NewMessageRuleHandler(checkModelTopLevel, checkutil.WithoutImports()),
 }
 
+// checkModelTopLevel detects the labset.plugin.v1.message option on nested messages.
 func checkModelTopLevel(
 	_ context.Context,
 	responseWriter check.ResponseWriter,
 	_ check.Request,
-	fileDescriptor descriptor.FileDescriptor,
+	messageDescriptor protoreflect.MessageDescriptor,
 ) error {
-	forEachTopLevelMessage(
-		fileDescriptor.ProtoreflectFileDescriptor(),
-		func(messageDescriptor protoreflect.MessageDescriptor) {
-			flagNestedModels(responseWriter, messageDescriptor)
-		},
-	)
-	return nil
-}
-
-// flagNestedModels detects the labset.plugin.v1.message option on nested messages.
-func flagNestedModels(responseWriter check.ResponseWriter, parent protoreflect.MessageDescriptor) {
-	nested := parent.Messages()
-	for i := 0; i < nested.Len(); i++ {
-		messageDescriptor := nested.Get(i)
-		if isModel(messageDescriptor) {
-			responseWriter.AddAnnotation(
-				check.WithDescriptor(messageDescriptor),
-				check.WithMessagef(
-					"Nested message %q must not carry the labset.plugin.v1.message option; only top-level messages may.",
-					messageDescriptor.Name(),
-				),
-			)
-		}
-		flagNestedModels(responseWriter, messageDescriptor)
+	if isModel(messageDescriptor) && isNested(messageDescriptor) {
+		responseWriter.AddAnnotation(
+			check.WithDescriptor(messageDescriptor),
+			check.WithMessagef(
+				"Nested message %q must not carry the labset.plugin.v1.message option; only top-level messages may.",
+				messageDescriptor.Name(),
+			),
+		)
 	}
+	return nil
 }

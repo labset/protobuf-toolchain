@@ -11,6 +11,9 @@ func TestModelEntityFieldCheck(t *testing.T) {
 		"entity at field 1": {
 			caseDir: "golden/model_entity_field/valid",
 		},
+		"role unspecified is not a model": {
+			caseDir: "golden/model_entity_field/role_unspecified",
+		},
 		"missing entity": {
 			caseDir:      "golden/model_entity_field/missing",
 			wantContains: []string{"does not embed labset.data.v1.Entity at field 1"},

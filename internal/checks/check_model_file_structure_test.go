@@ -22,6 +22,16 @@ func TestModelFileStructureViolation(t *testing.T) {
 			pkg:        "labset.store.v1beta1",
 			wantReason: "",
 		},
+		"valid alpha suffix without digit": {
+			filePath:   "labset/store/v1alpha/models.proto",
+			pkg:        "labset.store.v1alpha",
+			wantReason: "",
+		},
+		"non-identifier domain segment": {
+			filePath:   "labset/store-x/v1/models.proto",
+			pkg:        "labset.store-x.v1",
+			wantReason: "is not under a <provider>/<domain>/<version> directory",
+		},
 		"wrong filename": {
 			filePath:   "labset/store/v1/entities.proto",
 			pkg:        "labset.store.v1",

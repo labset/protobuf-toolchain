@@ -8,49 +8,46 @@ import (
 
 	"buf.build/go/bufplugin/check"
 	"buf.build/go/bufplugin/check/checkutil"
-	"buf.build/go/bufplugin/descriptor"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
 const modelsFileName = "models.proto"
 
-// versionRegexp matches a package version segment such as v1, v1beta1 or v2alpha1.
-var versionRegexp = regexp.MustCompile(`^v[0-9]+([a-z]+[0-9]+)?$`)
+// segmentRegexp matches a provider or domain directory segment.
+var segmentRegexp = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+
+// versionRegexp matches a package version segment such as v1, v1alpha or v1beta1.
+var versionRegexp = regexp.MustCompile(`^v[0-9]+([a-z]+[0-9]*)?$`)
 
 var modelFileStructureRuleSpec = &check.RuleSpec{
 	ID:      "MODEL_FILE_STRUCTURE",
 	Default: true,
 	Purpose: "Checks that messages with the labset.plugin.v1.message option live in <provider>/<domain>/<version>/models.proto.",
 	Type:    check.RuleTypeLint,
-	Handler: checkutil.NewFileRuleHandler(checkModelFileStructure, checkutil.WithoutImports()),
+	Handler: checkutil.NewMessageRuleHandler(checkModelFileStructure, checkutil.WithoutImports()),
 }
 
 func checkModelFileStructure(
 	_ context.Context,
 	responseWriter check.ResponseWriter,
 	_ check.Request,
-	fileDescriptor descriptor.FileDescriptor,
+	messageDescriptor protoreflect.MessageDescriptor,
 ) error {
-	protoFileDescriptor := fileDescriptor.ProtoreflectFileDescriptor()
-	forEachTopLevelMessage(
-		protoFileDescriptor,
-		func(messageDescriptor protoreflect.MessageDescriptor) {
-			if !isModel(messageDescriptor) {
-				return
-			}
-			filePath := protoFileDescriptor.Path()
-			pkg := string(protoFileDescriptor.Package())
-			if reason := modelFileStructureViolation(filePath, pkg); reason != "" {
-				responseWriter.AddAnnotation(
-					check.WithDescriptor(messageDescriptor),
-					check.WithMessagef(
-						"Message %q carries the labset.plugin.v1.message option but %s.",
-						messageDescriptor.Name(), reason,
-					),
-				)
-			}
-		},
-	)
+	if !isModel(messageDescriptor) {
+		return nil
+	}
+	protoFileDescriptor := messageDescriptor.ParentFile()
+	filePath := protoFileDescriptor.Path()
+	pkg := string(protoFileDescriptor.Package())
+	if reason := modelFileStructureViolation(filePath, pkg); reason != "" {
+		responseWriter.AddAnnotation(
+			check.WithDescriptor(messageDescriptor),
+			check.WithMessagef(
+				"Message %q carries the labset.plugin.v1.message option but %s.",
+				messageDescriptor.Name(), reason,
+			),
+		)
+	}
 	return nil
 }
 
@@ -61,7 +58,8 @@ func modelFileStructureViolation(filePath string, pkg string) string {
 		return "is not defined in a models.proto file"
 	}
 	dirs := strings.Split(path.Dir(filePath), "/")
-	if len(dirs) != 3 {
+	if len(dirs) != 3 || !segmentRegexp.MatchString(dirs[0]) ||
+		!segmentRegexp.MatchString(dirs[1]) {
 		return "is not under a <provider>/<domain>/<version> directory"
 	}
 	if !versionRegexp.MatchString(dirs[2]) {
