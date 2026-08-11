@@ -1,0 +1,13 @@
+version: v2
+
+modules:
+  - path: protos
+    name: buf.build/labset/protobuf-toolchain
+
+lint:
+  use:
+    - STANDARD
+
+breaking:
+  use:
+    - FILE
