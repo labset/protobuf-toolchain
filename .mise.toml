@@ -1,0 +1,33 @@
+[tools]
+go = "1.26.2"
+buf = "1.67.0"
+golangci-lint = "2.12.2"
+goreleaser = "2.12.7"
+
+"go:google.golang.org/protobuf/cmd/protoc-gen-go" = "v1.36.11"
+
+[tasks."tidy"]
+run = [
+    "go mod tidy",
+    "buf dep update"
+]
+
+[tasks."lint"]
+run = [
+    "golangci-lint run",
+    "buf lint"
+]
+
+[tasks."test"]
+run = [
+    "go test ./..."
+]
+
+[tasks."generate"]
+run = [
+    "go generate ./...",
+    "buf generate --template buf.gen.api.yaml"
+]
+
+[tasks."build"]
+run = "goreleaser build --clean --snapshot"
