@@ -32,8 +32,7 @@ func checkModelTopLevel(
 	return nil
 }
 
-// flagNestedModels walks the nested messages of parent and annotates any that carry
-// the labset.plugin.v1.message option.
+// flagNestedModels detects the labset.plugin.v1.message option on nested messages.
 func flagNestedModels(responseWriter check.ResponseWriter, parent protoreflect.MessageDescriptor) {
 	nested := parent.Messages()
 	for i := 0; i < nested.Len(); i++ {

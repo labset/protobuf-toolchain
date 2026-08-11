@@ -54,9 +54,8 @@ func checkModelFileStructure(
 	return nil
 }
 
-// modelFileStructureViolation returns a human-readable reason if the file path and
-// package do not follow the <provider>/<domain>/<version>/models.proto convention,
-// or the empty string if they do.
+// modelFileStructureViolation detects a model not defined in
+// <provider>/<domain>/<version>/models.proto with a matching package.
 func modelFileStructureViolation(filePath string, pkg string) string {
 	if path.Base(filePath) != modelsFileName {
 		return "is not defined in a models.proto file"

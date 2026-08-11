@@ -43,8 +43,8 @@ func checkModelEntityField(
 	return nil
 }
 
-// modelEntityFieldViolation returns a reason if the message does not embed
-// labset.data.v1.Entity at field number 1, or the empty string if it does.
+// modelEntityFieldViolation detects a model that does not embed
+// labset.data.v1.Entity at field 1.
 func modelEntityFieldViolation(messageDescriptor protoreflect.MessageDescriptor) string {
 	field := messageDescriptor.Fields().ByNumber(1)
 	if field == nil {
