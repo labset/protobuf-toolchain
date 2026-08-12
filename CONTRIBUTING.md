@@ -33,7 +33,7 @@ protos/                proto sources (annotations, Entity base)
 api/                   generated Go for protos/ — do not edit by hand
 cmd/                   binary entrypoints
 internal/go-codegen/   generator modes, templates, golden fixtures
-internal/rules/        lint rules for labset-lint-plugin
+internal/checks/       lint checks for labset-lint-plugin
 pkg/codegen/           the Generator interface
 ```
 
@@ -45,11 +45,12 @@ pkg/codegen/           the Generator interface
 - Keep the Go side slim — per-operation shape lives in templates, not Go branching.
 - Skip messages you can't handle; error only on output-path collisions.
 
-## adding a lint rule
+## adding a lint check
 
-- Rules live in `internal/rules`, exposed through `labset-lint-plugin`.
+- Checks live in `internal/checks`, one per `check_<name>.go` file, exposed through
+  `labset-lint-plugin` via `checks.Spec`.
 - Test with the stock `checktest` harness.
-- Put fixtures under `internal/rules/golden/<check>/<case>/` and resolve labset imports
+- Put fixtures under `internal/checks/golden/<check>/<case>/` and resolve labset imports
   against `protos` via `DirPaths`.
 
 ## testing

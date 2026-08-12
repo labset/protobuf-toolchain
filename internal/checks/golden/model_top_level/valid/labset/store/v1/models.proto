@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package labset.store.v1;
+
+import "labset/data/v1/entity.proto";
+import "labset/plugin/v1/options.proto";
+
+message Product {
+  option (labset.plugin.v1.message) = {role: ROLE_ENTITY};
+
+  labset.data.v1.Entity entity = 1;
+
+  message Variant {
+    string sku = 1;
+  }
+}
