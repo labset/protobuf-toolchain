@@ -60,4 +60,5 @@ lint:
 ## contributing
 
 Local setup, project layout, how to add a generator or lint rule, and the release
-process live in the [contributing guide](CONTRIBUTING.md).
+process live in the [contributing guide](CONTRIBUTING.md). To run the plugins from
+source against a project before releasing, follow the [local testing guide](_docs/guide-local-testing.md).

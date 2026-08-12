@@ -36,3 +36,6 @@ run = [
 
 [tasks."build"]
 run = "goreleaser build --clean --snapshot"
+
+[tasks."install:local"]
+run = "go install ./cmd/..."

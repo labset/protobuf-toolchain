@@ -17,11 +17,12 @@ Use the mise tasks, not `go` / `buf` / `golangci-lint` directly:
 
 | task                | when                                          |
 | ------------------- | --------------------------------------------- |
-| `mise run generate` | after changing `protos/**` or a `//go:generate` |
-| `mise run lint`     | before committing                             |
-| `mise run test`     | before committing                             |
-| `mise run build`    | snapshot build of the binaries                |
-| `mise run tidy`     | after changing Go or buf dependencies         |
+| `mise run generate`      | after changing `protos/**` or a `//go:generate` |
+| `mise run lint`          | before committing                             |
+| `mise run test`          | before committing                             |
+| `mise run build`         | snapshot build of the binaries                |
+| `mise run install:local` | install the plugins from source onto `PATH`   |
+| `mise run tidy`          | after changing Go or buf dependencies         |
 
 Editing a `.proto` leaves `api/**/*.pb.go` stale — run `mise run generate` and commit
 the result alongside the proto change.
@@ -58,6 +59,8 @@ pkg/codegen/           the Generator interface
 - Table tests use `map[string]struct{...}` keyed by the test name.
 - testify (`require` / `assert`).
 - Generators are covered by golden files; regenerate with `-update`.
+- To try the plugins against a real project before releasing, follow the
+  [local testing guide](_docs/guide-local-testing.md).
 
 ## code style
 
