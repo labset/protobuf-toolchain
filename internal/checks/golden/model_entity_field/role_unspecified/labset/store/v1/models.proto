@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package labset.store.v1;
+
+import "labset/plugin/v1/options.proto";
+
+message Config {
+  option (labset.plugin.v1.message) = {};
+
+  string name = 1;
+}
