@@ -5,8 +5,7 @@ A toolchain for working with Protocol Buffers in Go. It ships a family of
 
 - **`labset-lint-plugin`** — a [`bufplugin`](https://buf.build/docs/cli/buf-plugins/)
   check plugin for `buf lint`.
-- **`protoc-gen-labset-go`** — a `protoc` codegen plugin. It selects a generator by
-  `mode` parameter, so a single binary can host several code generators.
+- **`protoc-gen-labset-go`** — a `protoc` codegen plugin for Go.
 
 ## usage
 
@@ -34,7 +33,7 @@ or pin them in a project's `mise.toml`:
 
 ## wiring the plugins into buf
 
-- codegen with `protoc-gen-labset-go`, selecting a generator with the `mode` option:
+- codegen with `protoc-gen-labset-go`:
 
 ```yaml
 # buf.gen.yaml
@@ -57,8 +56,7 @@ lint:
     - STANDARD
 ```
 
-## contributing
+## resources
 
-Local setup, project layout, how to add a generator or lint rule, and the release
-process live in the [contributing guide](CONTRIBUTING.md). To run the plugins from
-source against a project before releasing, follow the [local testing guide](_docs/guide-local-testing.md).
+- [contributing guide](CONTRIBUTING.md)
+- [local testing guide](_docs/guide-local-testing.md)
