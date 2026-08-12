@@ -1,33 +1,24 @@
 # local testing
 
-How to run the plugins from your working tree against a real project before cutting
-a release. Backlinks to the [plugin wiring](../README.md#wiring-the-plugins-into-buf).
+Run the plugins from your working tree against a real project before releasing.
 
 ## build and install from source
-
-`mise run install:local` builds both binaries and drops them in mise's Go bin
-directory, which is on your `PATH`:
 
 ```sh
 mise run install:local
 which protoc-gen-labset-go labset-lint-plugin
 ```
 
-Re-run it after every change to the plugins — `buf` invokes whatever binary is on
-`PATH`, so your consumer project stays wired to bare names and always picks up the
-latest build.
+This installs both binaries onto your `PATH`. Re-run after each change to the plugins.
 
 ## point a project at the local build
 
-A consumer project needs the labset annotations (`labset/plugin/v1/options.proto`,
-`labset/data/v1/entity.proto`) on its import path. Before the module is published to
-the BSR, pull them in as a local workspace module by symlinking this repo's `protos`:
+Symlink this repo's `protos` into the consumer so the labset annotations are on its
+import path:
 
 ```sh
 ln -sfn /path/to/protobuf-toolchain/protos labset-protos
 ```
-
-Then declare it alongside your own module and select the lint rules:
 
 ```yaml
 # buf.yaml
@@ -56,15 +47,11 @@ plugins:
     opt: mode=echo
 ```
 
-Once the annotations ship on the BSR, drop the symlink and the `labset-protos` module
-and depend on `buf.build/labset/protobuf-toolchain` instead — the plugin wiring stays
-the same.
-
 ## exercise the plugins
 
-A model that embeds `labset.data.v1.Entity` at field 1 passes lint and generates:
+Add a model that embeds `labset.data.v1.Entity` at field 1:
 
-```proto
+```protobuf
 syntax = "proto3";
 
 package demo.store.v1;
@@ -87,8 +74,7 @@ buf lint       # clean
 buf generate   # runs the mode=echo generator
 ```
 
-Move the `entity` field off position 1 and lint reports the violation, which confirms
-the plugin — not buf's stock rules — is doing the work:
+Move the `entity` field off position 1 and rerun `buf lint` to see the check fire:
 
 ```
 proto/demo/store/v1/models.proto: Message "Product" carries the
@@ -97,8 +83,7 @@ labset.plugin.v1.message option but does not embed labset.data.v1.Entity at fiel
 
 ## pin an absolute binary instead
 
-To test the exact release artifact, or to avoid touching `PATH`, build to a directory
-and point `buf` at the binaries by absolute path:
+To test a specific build without touching `PATH`, point `buf` at the binaries directly:
 
 ```sh
 go build -o /tmp/labset-bin/protoc-gen-labset-go ./cmd/protoc-gen-labset-go
